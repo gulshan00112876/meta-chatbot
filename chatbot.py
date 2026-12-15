@@ -32,15 +32,19 @@ from google.genai import types
 
 def transcribe(audio_bytes):
     """Awaaz ko text mein badalta hai (Gemini native SDK se)."""
-    gemini_client = genai.Client(api_key=get_api_key())
-    response = gemini_client.models.generate_content(
-       model="gemini-flash-latest",
-        contents=[
-            types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav"),
-            "Is audio mein jo bola gaya hai, use wahi likho. Sirf transcription do, kuch aur nahi.",
-        ],
-    )
-    return response.text.strip()
+    try:
+        gemini_client = genai.Client(api_key=get_api_key())
+        response = gemini_client.models.generate_content(
+            model="gemini-flash-latest",
+            contents=[
+                types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav"),
+                "Is audio mein jo bola gaya hai, use wahi likho. Sirf transcription do, kuch aur nahi.",
+            ],
+        )
+        return response.text.strip()
+    except Exception as e:
+        st.error(f"Transcription fail hua: {e}")
+        st.stop()
 
 def speak(text):
     """Text ko mp3 awaaz mein badalta hai."""
