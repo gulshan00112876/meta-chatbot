@@ -41,7 +41,6 @@ def transcribe(audio_bytes):
     return response.choices[0].message.content.strip()
 
 def speak(text):
-    def speak(text):
     """Text ko mp3 awaaz mein badalta hai."""
     tts = gTTS(text=text, lang="hi")
     buf = io.BytesIO()
