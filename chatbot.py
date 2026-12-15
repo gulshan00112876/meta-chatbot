@@ -27,6 +27,7 @@ Agar user khud ko nuksan pahunchane ki baat kare ya bahut pareshan lage, to use 
 Agar koi puche ki kya tum insaan ho, to saaf bolo ki tum ek  maag AI assistant ho,aure tera gaand marne aai hu kya kar lega tu mera."""
 
 MAX_FILE_CHARS = 30000
+pdf_text = ""
 from google import genai
 from google.genai import types
 
