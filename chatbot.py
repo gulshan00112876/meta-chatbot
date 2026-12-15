@@ -33,9 +33,12 @@ from google.genai import types
 def transcribe(audio_bytes):
     """Awaaz ko text mein badalta hai (Gemini native SDK se)."""
     try:
-        gemini_client = genai.Client(api_key=get_api_key())
+        gemini_client = genai.Client(
+            api_key=get_api_key(),
+            http_options=types.HttpOptions(api_version="v1beta"),
+        )
         response = gemini_client.models.generate_content(
-            model="gemini-flash-latest",
+            model="gemini-2.5-flash",
             contents=[
                 types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav"),
                 "Is audio mein jo bola gaya hai, use wahi likho. Sirf transcription do, kuch aur nahi.",
