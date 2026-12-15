@@ -34,7 +34,7 @@ def transcribe(audio_bytes):
     """Awaaz ko text mein badalta hai (Gemini native SDK se)."""
     gemini_client = genai.Client(api_key=get_api_key())
     response = gemini_client.models.generate_content(
-        model="gemini-2.5-flash",
+       model="gemini-flash-latest",
         contents=[
             types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav"),
             "Is audio mein jo bola gaya hai, use wahi likho. Sirf transcription do, kuch aur nahi.",
