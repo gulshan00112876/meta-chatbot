@@ -5,6 +5,8 @@ import streamlit as st
 from openai import OpenAI
 from pypdf import PdfReader
 from gtts import gTTS
+from google import genai
+from google.genai import types
 
 
 def get_api_key():
@@ -25,20 +27,20 @@ Agar user khud ko nuksan pahunchane ki baat kare ya bahut pareshan lage, to use 
 Agar koi puche ki kya tum insaan ho, to saaf bolo ki tum ek  maag AI assistant ho,aure tera gaand marne aai hu kya kar lega tu mera."""
 
 MAX_FILE_CHARS = 30000
+from google import genai
+from google.genai import types
+
 def transcribe(audio_bytes):
-    """Awaaz ko text mein badalta hai (Gemini se)."""
-    b64 = base64.b64encode(audio_bytes).decode("utf-8")
-    response = client.chat.completions.create(
+    """Awaaz ko text mein badalta hai (Gemini native SDK se)."""
+    gemini_client = genai.Client(api_key=get_api_key())
+    response = gemini_client.models.generate_content(
         model="gemini-2.5-flash",
-        messages=[{
-            "role": "user",
-            "content": [
-                {"type": "text", "text": "Is audio mein jo bola gaya hai, use wahi likho. Sirf transcription do, kuch aur nahi."},
-                {"type": "input_audio", "input_audio": {"data": b64, "format": "wav"}},
-            ],
-        }],
+        contents=[
+            types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav"),
+            "Is audio mein jo bola gaya hai, use wahi likho. Sirf transcription do, kuch aur nahi.",
+        ],
     )
-    return response.choices[0].message.content.strip()
+    return response.text.strip()
 
 def speak(text):
     """Text ko mp3 awaaz mein badalta hai."""
