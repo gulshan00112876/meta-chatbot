@@ -38,7 +38,7 @@ def transcribe(audio_bytes):
             http_options=types.HttpOptions(api_version="v1beta"),
         )
         response = gemini_client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-3.5-flash-lite",
             contents=[
                 types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav"),
                 "Is audio mein jo bola gaya hai, use wahi likho. Sirf transcription do, kuch aur nahi.",
