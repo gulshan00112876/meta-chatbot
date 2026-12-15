@@ -1,7 +1,10 @@
 import os
+import io
+import base64
 import streamlit as st
 from openai import OpenAI
 from pypdf import PdfReader
+from gtts import gTTS
 
 
 def get_api_key():
@@ -22,6 +25,43 @@ Agar user khud ko nuksan pahunchane ki baat kare ya bahut pareshan lage, to use 
 Agar koi puche ki kya tum insaan ho, to saaf bolo ki tum ek  maag AI assistant ho,aure tera gaand marne aai hu kya kar lega tu mera."""
 
 MAX_FILE_CHARS = 30000
+def transcribe(audio_bytes):
+    """Awaaz ko text mein badalta hai (Gemini se)."""
+    b64 = base64.b64encode(audio_bytes).decode("utf-8")
+    response = client.chat.completions.create(
+        model="gemini-2.5-flash",
+        messages=[{
+            "role": "user",
+            "content": [
+                {"type": "text", "text": "Is audio mein jo bola gaya hai, use wahi likho. Sirf transcription do, kuch aur nahi."},
+                {"type": "input_audio", "input_audio": {"data": b64, "format": "wav"}},
+            ],
+        }],
+    )
+    return response.choices[0].message.content.strip()
+
+def speak(text):
+    def speak(text):
+    """Text ko mp3 awaaz mein badalta hai."""
+    tts = gTTS(text=text, lang="hi")
+    buf = io.BytesIO()
+    tts.write_to_fp(buf)
+    return buf.getvalue()
+
+def build_prompt(question):
+    """Agar PDF upload hai to uska content sawal ke saath bhejta hai."""
+    if pdf_text:  # apne PDF text ka variable naam yahan likhein
+        return f"Ye document ka content hai:\n{pdf_text[:MAX_FILE_CHARS]}\n\nSawal: {question}"
+    return question
+
+def handle_voice_command(text):
+    """Voice commands pehchanta hai. Command mila to True return karta hai."""
+    t = text.lower()
+    if "chat clear" in t or "clear chat" in t:
+        st.session_state.clear()  # chat history ki key agar alag hai to usi ko clear karein
+        st.rerun()
+        return True
+    return False
 
 st.set_page_config(
     page_title="Maag AI Assistant",
@@ -101,3 +141,28 @@ if user_input := st.chat_input("Kuch bhi poochho..."):
     st.session_state.messages.append({"role": "assistant", "content": reply})
     with st.chat_message("assistant"):
         st.markdown(reply)
+
+st.subheader("🎤 Voice se poochho")
+audio = st.audio_input("Bolo...")
+
+if audio:
+    with st.spinner("Sun raha hoon..."):
+        user_text = transcribe(audio.getvalue())
+
+    if handle_voice_command(user_text):
+        st.stop()
+
+    st.write(f"**Aapne kaha:** {user_text}")
+
+    with st.spinner("Soch raha hoon..."):
+        response = client.chat.completions.create(
+            model="gemini-2.5-flash",
+            messages=[
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": build_prompt(user_text)},
+            ],
+        )
+        answer = response.choices[0].message.content
+
+    st.write(f"**Jawab:** {answer}")
+    st.audio(speak(answer), format="audio/mp3", autoplay=True)
