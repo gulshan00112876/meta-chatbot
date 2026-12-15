@@ -165,7 +165,7 @@ if audio:
 
     with st.spinner("Soch raha hoon..."):
         response = client.chat.completions.create(
-            model="gemini-2.5-flash",
+            model="gemini-3.5-flash-lite",
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": build_prompt(user_text)},
