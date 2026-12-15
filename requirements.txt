@@ -1,3 +1,7 @@
 streamlit
 openai
 pypdf
+SpeechRecognition
+gTTS
+pygame
+pyaudio
