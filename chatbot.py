@@ -29,12 +29,6 @@ pdf_text = ""
 from google import genai
 from google.genai import types
 
-response = client.chat.completions.create(
-    model="gpt-4o-mini", # ya koi aur model
-    messages=[
-        {"role": "user", "content": user_message}
-    ]
-)
 
 
 def transcribe(audio_bytes):
